@@ -14,4 +14,10 @@ import java.math.BigDecimal;
 public class UserCredituseDTO {
     private String Userid;
     private BigDecimal Credit;
+    private String activityId;
+
+    public UserCredituseDTO(String userid, BigDecimal credit) {
+        this.Userid = userid;
+        this.Credit = credit;
+    }
 }

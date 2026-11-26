@@ -1,10 +1,10 @@
-package me.projects.payments;
+package me.projects.audit;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class PaymentsApplicationTests {
+class AuditApplicationTests {
 
 	@Test
 	void contextLoads() {

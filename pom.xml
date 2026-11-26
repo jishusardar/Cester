@@ -29,7 +29,7 @@
     <modules>
         <module>AICodeTesting</module>
         <module>AiModel</module>
-        <module>payments</module>
+        <module>audit</module>
         <module>Transactions</module>
         <module>Usermanagement</module>
     </modules>

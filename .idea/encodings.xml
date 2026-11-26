@@ -6,6 +6,6 @@
     <file url="file://$PROJECT_DIR$/ServiceRegistry/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Transactions/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Usermanagement/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/payments/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/audit/src/main/java" charset="UTF-8" />
   </component>
 </project>
