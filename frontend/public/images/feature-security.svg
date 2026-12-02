@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="sec-glow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#0099FF" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#00BB88" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="sec-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" stroke="#181A1F" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#050608"/>
+  <rect width="640" height="360" fill="url(#sec-grid)" opacity="0.6"/>
+  <rect width="640" height="360" fill="url(#sec-glow)"/>
+
+  <!-- Background Code Stream Cards -->
+  <rect x="64" y="88" width="216" height="184" rx="12" fill="#0C0E12" stroke="#22262E" stroke-width="1.1"/>
+  <rect x="84" y="114" width="124" height="7" rx="3.5" fill="#2D333C"/>
+  <rect x="84" y="134" width="160" height="7" rx="3.5" fill="#2D333C"/>
+  <rect x="84" y="154" width="144" height="7" rx="3.5" fill="#FF6B6B" fill-opacity="0.65"/>
+  <rect x="84" y="174" width="170" height="7" rx="3.5" fill="#2D333C"/>
+  <rect x="84" y="194" width="110" height="7" rx="3.5" fill="#2D333C"/>
+  <rect x="84" y="214" width="150" height="7" rx="3.5" fill="#2D333C"/>
+
+  <rect x="360" y="88" width="216" height="184" rx="12" fill="#0C0E12" stroke="#00BB88" stroke-opacity="0.4" stroke-width="1.1"/>
+  <rect x="380" y="114" width="134" height="7" rx="3.5" fill="#39414C"/>
+  <rect x="380" y="134" width="156" height="7" rx="3.5" fill="#39414C"/>
+  <rect x="380" y="154" width="166" height="7" rx="3.5" fill="#00BB88" fill-opacity="0.75"/>
+  <rect x="380" y="174" width="142" height="7" rx="3.5" fill="#39414C"/>
+  <rect x="380" y="194" width="124" height="7" rx="3.5" fill="#0099FF" fill-opacity="0.65"/>
+  <rect x="380" y="214" width="148" height="7" rx="3.5" fill="#39414C"/>
+
+  <!-- Precision Security Aperture & Shield -->
+  <circle cx="320" cy="180" r="88" fill="#06090F" fill-opacity="0.88" stroke="#0099FF" stroke-opacity="0.45" stroke-width="1.4"/>
+  <circle cx="320" cy="180" r="68" stroke="#0099FF" stroke-opacity="0.25" stroke-dasharray="6 6" stroke-width="1.2"/>
+  <path d="M320 124 L366 144 V182 C366 212 346 234 320 244 C294 234 274 212 274 182 V144 L320 124 Z" fill="#0B1624" stroke="#0099FF" stroke-width="1.8"/>
+  <path d="M304 182 L315 193 L338 168" stroke="#00BB88" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

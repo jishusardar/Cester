@@ -3,43 +3,42 @@ package me.projects.AICodeTesting.Service.External;
 import me.projects.AICodeTesting.Dto.ResponseDTO.UserActivityDTO;
 import me.projects.AICodeTesting.Dto.ResponseDTO.UserAuditSummaryDTO;
 import me.projects.AICodeTesting.Dto.ResponseDTO.UserChatHistoryDTO;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 
 @Service
 public class AuditService {
 
-    private final WebClient webClient;
+    private final RestClient restClient;
 
-    public AuditService(WebClient.Builder webClientBuilder) {
-        this.webClient = webClientBuilder.baseUrl("http://AUDIT").build();
+    public AuditService(
+            RestClient.Builder restClientBuilder,
+            @Value("${services.audit.url:http://localhost:8236}") String baseUrl) {
+        this.restClient = restClientBuilder.baseUrl(baseUrl).build();
     }
 
     public List<UserActivityDTO> getUserActivities(String userId) {
-        return webClient.get()
+        return restClient.get()
                 .uri("/api/audit/activities/user/{userId}", userId)
                 .retrieve()
-                .bodyToFlux(UserActivityDTO.class)
-                .collectList()
-                .block();
+                .body(new ParameterizedTypeReference<>() {});
     }
 
     public List<UserChatHistoryDTO> getUserChatHistory(String userId) {
-        return webClient.get()
+        return restClient.get()
                 .uri("/api/audit/activities/user/{userId}/chat-history", userId)
                 .retrieve()
-                .bodyToFlux(UserChatHistoryDTO.class)
-                .collectList()
-                .block();
+                .body(new ParameterizedTypeReference<>() {});
     }
 
     public UserAuditSummaryDTO getUserAuditSummary(String userId) {
-        return webClient.get()
+        return restClient.get()
                 .uri("/api/audit/activities/user/{userId}/summary", userId)
                 .retrieve()
-                .bodyToMono(UserAuditSummaryDTO.class)
-                .block();
+                .body(UserAuditSummaryDTO.class);
     }
 }

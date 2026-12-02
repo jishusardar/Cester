@@ -14,13 +14,14 @@ public class Filters implements Filter {
         HttpServletResponse httpServletResponse=(HttpServletResponse) response;
         //Only Microservice Can Communicate To Direct Api Calls
         String microservice=httpServletRequest.getHeader("X-Microservice-Name");
-        if(!microservice.equals("AICODETESTING")|| microservice==null|| microservice.isBlank()){
+        if(microservice==null||microservice.isBlank()||!"AICODETESTING".equals(microservice)){
             httpServletResponse.setStatus(HttpServletResponse.SC_FORBIDDEN);
             httpServletResponse.setContentType("application/json");
             httpServletResponse.getWriter().write("{\n" +
                     "    \"Error\":\"bad Request\",\n" +
                     "    \"Reason\":\"No Direct Calls\"\n" +
                     "}");
+            return;
         }
         chain.doFilter(request,response);
     }

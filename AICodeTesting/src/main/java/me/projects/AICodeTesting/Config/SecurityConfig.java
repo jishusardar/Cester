@@ -23,7 +23,7 @@ public class SecurityConfig {
                         oauth.userInfoEndpoint(userInfo->
                                 userInfo.oidcUserService(customOidcUserService)
                         )
-                                .defaultSuccessUrl("/api/testing/home",true)
+                                .defaultSuccessUrl("/api/testing/auth/callback",true)
                 );
         return httpSecurity.build();
     }

@@ -8,7 +8,7 @@ import me.projects.AICodeTesting.Service.External.AuditService;
 import me.projects.AICodeTesting.Service.External.UserService;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -34,14 +34,22 @@ public class TestingService {
         return userService.SaveUser("AICODETESTING",userdto);
     }
     public boolean user_have_credits(String id){
-        return userService.getUserCredits("AICODETESTING",id).compareTo(new BigDecimal("0.5"))>0;
+        return hasEnoughCredits(id, new BigDecimal("0.5"));
     }
-    public Flux<String> getUserResponseFromCode(UserChatRequest userChatRequest, String userId) {
-        UserChat userChat = new UserChat(userId, userChatRequest.getCode(), userChatRequest.getUserInputs());
+
+    public boolean hasEnoughCredits(String id, BigDecimal requiredCredits) {
+        BigDecimal credits = userService.getUserCredits("AICODETESTING", id);
+        return credits != null && credits.compareTo(requiredCredits) >= 0;
+    }
+    public StreamingResponseBody getUserResponseFromCode(UserChatRequest userChatRequest, String userId) {
+        UserChat userChat = new UserChat(userId, userChatRequest.getCode(), userChatRequest.getUserInput());
         return aiModelService.Codechat(userChat,userId);
     }
-    public Flux<String> getUserResponse(String chat, String userId) {
+    public StreamingResponseBody getUserResponse(String chat, String userId) {
         return aiModelService.chat(chat,userId);
+    }
+    public StreamingResponseBody guestUserResponseFromCode(UserChatRequest userChatRequest){
+        return aiModelService.guestCodeChat(userChatRequest);
     }
 
     public List<UserActivityDTO> getUserActivities(String userId) {

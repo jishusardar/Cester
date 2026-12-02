@@ -1,11 +1,7 @@
 package me.projects.AiModel.Service;
 
 import lombok.extern.slf4j.Slf4j;
-import me.projects.AiModel.DTO.CodeRequestDto;
-import me.projects.AiModel.DTO.CodeUserPrompt;
-import me.projects.AiModel.DTO.TokenTransactionDTO;
-import me.projects.AiModel.DTO.UserAuditEventDTO;
-import me.projects.AiModel.DTO.UserCredituseDTO;
+import me.projects.AiModel.DTO.*;
 import me.projects.AiModel.Kafka.AuditEventPublisher;
 import me.projects.AiModel.Kafka.TokenEventPublisher;
 import me.projects.AiModel.Kafka.TokenLogsPublisher;
@@ -27,16 +23,13 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.SignalType;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @Service
@@ -87,9 +80,48 @@ public class ChatService implements ChatServiceModel {
         this.auditEventPublisher = auditEventPublisher;
         this.objectMapper = objectMapper;
     }
-
+    private  Map<String,Object> getMapInfo(String code,String userInput){
+        Map<String,Object> promptmap= new HashMap<>();
+        promptmap.put("code",code);
+        promptmap.put("userInputs",userInput);
+        return promptmap;
+    }
+    private  CodeUserPrompt guestWindowPrompt(GuestUserRequest guestUserRequest){
+        String code=guestUserRequest.getCode();
+        String UserInput=guestUserRequest.getUserInput();
+        return promptChatClient.prompt()
+                .system(sys->sys.text(this.userTokenSystem))
+                .user(u->u.text(this.userTokenPrompt).params(getMapInfo(code,UserInput)))
+                .call().entity(CodeUserPrompt.class);
+    }
+    public Flux<String> guestModelCode(GuestUserRequest guestUserRequest){
+        String activityId=UUID.randomUUID().toString();
+        CodeUserPrompt codeUserPrompt1=guestWindowPrompt(guestUserRequest);
+        String code=guestUserRequest.getCode();
+        String userInput=guestUserRequest.getUserInput();
+        publishAuditSnapshot(activityId,"Guest","CODE_CHAT","0"
+                ,guestUserRequest.getUserInput(),guestUserRequest.getCode(),null);
+        Flux<String> responseFlux=codingChatClient.prompt()
+                .advisors(
+                        new SafeGuardAdvisor(llmBlockedWords.FetchListWords())
+                )
+                .system(sys -> sys.text(this.SystemDebugCode))
+                .user(u -> u.text(this.userRequestCode)
+                        .params(getMapInfo(code,userInput)))
+                .stream().content();
+        return trackStreamAudit(
+                responseFlux,
+                activityId,
+                "Guest",
+                "CODE_CHAT",
+                "0",
+                guestUserRequest.getUserInput(),
+                guestUserRequest.getCode()
+        );
+    }
     @Override
-    public CodeUserPrompt Chat_with_Prompt_Model(CodeRequestDto codeRequestDto, String userid) {
+    public CodeUserPrompt Chat_with_Prompt_Model(CodeRequestDto codeRequestDto) {
+        String userid=codeRequestDto.getUsernameSubject();
         String code = codeRequestDto.getCode();
         craftingUserContext.UserContext(userid);
         String userInputs = codeRequestDto.getUserInputs();
@@ -116,12 +148,12 @@ public class ChatService implements ChatServiceModel {
     }
 
     @Override
-    public Flux<String> Chat_With_Model_Code(CodeRequestDto codeRequestDto, String userid) {
+    public Flux<String> Chat_With_Model_Code(CodeRequestDto codeRequestDto) {
+        String userid=codeRequestDto.getUsernameSubject();
         String activityId = UUID.randomUUID().toString();
         String credits = "0.5";
-        EventPublishers(userid, credits, activityId);
 
-        CodeUserPrompt codeUserPrompt = Chat_with_Prompt_Model(codeRequestDto, userid);
+        CodeUserPrompt codeUserPrompt = Chat_with_Prompt_Model(codeRequestDto);
         String code = codeUserPrompt.getCode();
         String userInputs = codeUserPrompt.getUserInputs();
 
@@ -129,19 +161,20 @@ public class ChatService implements ChatServiceModel {
                 activityId,
                 userid,
                 "CODE_CHAT",
-                credits,
+                "0",
                 codeRequestDto.getUserInputs(),
                 codeRequestDto.getCode(),
                 null
         );
 
+        String filterExpression = buildUserFilterExpression(userid);
         Flux<String> responseFlux = codingChatClient.prompt()
                 .advisors(
                         new SafeGuardAdvisor(llmBlockedWords.FetchListWords()),
                         buildRagAdvisor()
                 )
                 .advisors(adv -> adv.param(
-                        VectorStoreDocumentRetriever.FILTER_EXPRESSION, "Userid == '" + userid + "'"))
+                        VectorStoreDocumentRetriever.FILTER_EXPRESSION, filterExpression))
                 .system(sys -> sys.text(this.SystemDebugCode))
                 .user(u -> u.text(this.userRequestCode)
                         .param("code", code)
@@ -163,7 +196,6 @@ public class ChatService implements ChatServiceModel {
     public Flux<String> Chat_With_Model_Code(String input, String userid) {
         String activityId = UUID.randomUUID().toString();
         String credits = "0.1";
-        EventPublishers(userid, credits, activityId);
 
         String uinput = Chat_with_Prompt_Model(input, userid);
 
@@ -171,17 +203,20 @@ public class ChatService implements ChatServiceModel {
                 activityId,
                 userid,
                 "CHAT",
-                credits,
+                "0",
                 input,
                 null,
                 null
         );
 
+        String filterExpression = buildUserFilterExpression(userid);
         Flux<String> responseFlux = codingChatClient.prompt()
                 .advisors(
                         new SafeGuardAdvisor(llmBlockedWords.FetchListWords()),
                         buildRagAdvisor()
                 )
+                .advisors(adv -> adv.param(
+                        VectorStoreDocumentRetriever.FILTER_EXPRESSION, filterExpression))
                 .system(sys -> sys.text(this.SystemDebugCode))
                 .user(u -> u.text(this.userRequestString)
                         .param("userInputs", uinput))
@@ -230,6 +265,11 @@ public class ChatService implements ChatServiceModel {
                 .build();
     }
 
+    private String buildUserFilterExpression(String userid) {
+        String escaped = userid == null ? "" : userid.replace("\\", "\\\\").replace("'", "\\'");
+        return "Userid == '" + escaped + "'";
+    }
+
     private Flux<String> trackStreamAudit(
             Flux<String> stream,
             String activityId,
@@ -246,11 +286,16 @@ public class ChatService implements ChatServiceModel {
                 .doFinally(signal -> {
                     if (published.compareAndSet(false, true)) {
                         String aiResponse = responseBuffer.toString();
+                        boolean shouldBill = signal == SignalType.ON_COMPLETE
+                                || (signal == SignalType.CANCEL && !aiResponse.isEmpty());
+                        if (shouldBill) {
+                            EventPublishers(userId, credits, activityId);
+                        }
                         publishAuditSnapshot(
                                 activityId,
                                 userId,
                                 activityType,
-                                credits,
+                                shouldBill ? credits : "0",
                                 userPrompt,
                                 codeSnippet,
                                 aiResponse
@@ -268,16 +313,8 @@ public class ChatService implements ChatServiceModel {
             String codeSnippet,
             String aiResponse
     ) {
-        UserAuditEventDTO auditEvent = new UserAuditEventDTO();
-        auditEvent.setActivityId(activityId);
-        auditEvent.setUserId(userId);
-        auditEvent.setActivityType(activityType);
-        auditEvent.setTokenUsedNow(new BigDecimal(credits));
-        auditEvent.setUserPrompt(userPrompt);
-        auditEvent.setCodeSnippet(codeSnippet);
-        auditEvent.setAiResponse(aiResponse);
-        auditEvent.setUserChatHistory(buildChatHistoryJson(userId, aiResponse));
-        auditEvent.setTimestamp(LocalDateTime.now());
+        UserAuditEventDTO auditEvent=UserAuditEventDTO.from(activityId,userId,activityType,
+                new BigDecimal(credits),userPrompt,codeSnippet,aiResponse,buildChatHistoryJson(userId, aiResponse),LocalDateTime.now());
         auditEventPublisher.publishAuditEvent(auditEvent);
     }
 

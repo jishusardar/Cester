@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class UserAuditEventDTO {
     private String activityId;
     private String userId;
@@ -23,4 +22,20 @@ public class UserAuditEventDTO {
     private String aiResponse;
     private String userChatHistory;
     private LocalDateTime timestamp;
+    public static UserAuditEventDTO from(String activityId,String userId,
+                                  String activityType,BigDecimal tokenUsedNow,
+                                  String userPrompt,String codeSnippet,String aiResponse,String userChatHistory,
+                                  LocalDateTime timestamp){
+        UserAuditEventDTO auditEvent=new UserAuditEventDTO();
+        auditEvent.setActivityId(activityId);
+        auditEvent.setUserId(userId);
+        auditEvent.setActivityType(activityType);
+        auditEvent.setTokenUsedNow(tokenUsedNow);
+        auditEvent.setUserPrompt(userPrompt);
+        auditEvent.setCodeSnippet(codeSnippet);
+        auditEvent.setAiResponse(aiResponse);
+        auditEvent.setUserChatHistory(userChatHistory);
+        auditEvent.setTimestamp(timestamp);
+        return auditEvent;
+    }
 }

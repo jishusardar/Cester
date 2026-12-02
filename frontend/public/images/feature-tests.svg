@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="tst-glow" cx="30%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#0099FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tst-em" cx="75%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00BB88" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="tst-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" stroke="#181A1F" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#050608"/>
+  <rect width="640" height="360" fill="url(#tst-grid)" opacity="0.6"/>
+  <rect width="640" height="360" fill="url(#tst-glow)"/>
+  <rect width="640" height="360" fill="url(#tst-em)"/>
+
+  <!-- Central Source Function Block -->
+  <rect x="64" y="108" width="166" height="144" rx="14" fill="#0D1117" stroke="#0099FF" stroke-width="1.5"/>
+  <rect x="82" y="128" width="74" height="8" rx="4" fill="#0099FF"/>
+  <rect x="82" y="148" width="128" height="7" rx="3.5" fill="#2E3642"/>
+  <rect x="94" y="165" width="108" height="7" rx="3.5" fill="#2E3642"/>
+  <rect x="94" y="182" width="92" height="7" rx="3.5" fill="#3A4454"/>
+  <rect x="82" y="199" width="118" height="7" rx="3.5" fill="#2E3642"/>
+  <rect x="82" y="220" width="54" height="14" rx="7" fill="#0099FF" fill-opacity="0.18" stroke="#0099FF" stroke-opacity="0.5"/>
+
+  <!-- Circuit Branches -->
+  <path d="M230 180 C280 180, 280 76, 338 76" stroke="#0099FF" stroke-width="1.6" stroke-opacity="0.7"/>
+  <path d="M230 180 C280 180, 280 145, 338 145" stroke="#0099FF" stroke-width="1.6" stroke-opacity="0.85"/>
+  <path d="M230 180 C280 180, 280 215, 338 215" stroke="#0099FF" stroke-width="1.6" stroke-opacity="0.85"/>
+  <path d="M230 180 C280 180, 280 284, 338 284" stroke="#0099FF" stroke-width="1.6" stroke-opacity="0.7"/>
+  <circle cx="230" cy="180" r="5" fill="#0099FF"/>
+
+  <!-- 4 Verification Test Tiles -->
+  <g>
+    <rect x="338" y="48" width="238" height="54" rx="10" fill="#0C1014" stroke="#222831" stroke-width="1.2"/>
+    <circle cx="366" cy="75" r="12" fill="#0A1B16" stroke="#00BB88" stroke-width="1.5"/>
+    <path d="M361 75 L364.5 78.5 L371.5 71.5" stroke="#00BB88" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="392" y="66" width="108" height="7" rx="3.5" fill="#D4DAE2" fill-opacity="0.85"/>
+    <rect x="392" y="80" width="146" height="6" rx="3" fill="#2D343E"/>
+  </g>
+
+  <g>
+    <rect x="338" y="118" width="238" height="54" rx="10" fill="#0C1014" stroke="#00BB88" stroke-opacity="0.45" stroke-width="1.2"/>
+    <circle cx="366" cy="145" r="12" fill="#0A1B16" stroke="#00BB88" stroke-width="1.5"/>
+    <path d="M361 145 L364.5 148.5 L371.5 141.5" stroke="#00BB88" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="392" y="136" width="128" height="7" rx="3.5" fill="#FFFFFF" fill-opacity="0.9"/>
+    <rect x="392" y="150" width="156" height="6" rx="3" fill="#00BB88" fill-opacity="0.35"/>
+  </g>
+
+  <g>
+    <rect x="338" y="188" width="238" height="54" rx="10" fill="#0C1014" stroke="#222831" stroke-width="1.2"/>
+    <circle cx="366" cy="215" r="12" fill="#0A1B16" stroke="#00BB88" stroke-width="1.5"/>
+    <path d="M361 215 L364.5 218.5 L371.5 211.5" stroke="#00BB88" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="392" y="206" width="96" height="7" rx="3.5" fill="#D4DAE2" fill-opacity="0.85"/>
+    <rect x="392" y="220" width="138" height="6" rx="3" fill="#2D343E"/>
+  </g>
+
+  <g>
+    <rect x="338" y="258" width="238" height="54" rx="10" fill="#0C1014" stroke="#222831" stroke-width="1.2"/>
+    <circle cx="366" cy="285" r="12" fill="#0A1B16" stroke="#00BB88" stroke-width="1.5"/>
+    <path d="M361 285 L364.5 288.5 L371.5 281.5" stroke="#00BB88" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="392" y="276" width="118" height="7" rx="3.5" fill="#D4DAE2" fill-opacity="0.85"/>
+    <rect x="392" y="290" width="150" height="6" rx="3" fill="#2D343E"/>
+  </g>
+</svg>

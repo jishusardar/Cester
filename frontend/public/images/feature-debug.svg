@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="dbg-glow" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#0099FF" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#0099FF" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dbg-ok" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00BB88" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#00BB88" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dbg-card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141619"/>
+      <stop offset="100%" stop-color="#08090B"/>
+    </linearGradient>
+    <pattern id="dbg-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" stroke="#1A1A1A" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#050608"/>
+  <rect width="640" height="360" fill="url(#dbg-grid)" opacity="0.6"/>
+  <rect width="640" height="360" fill="url(#dbg-glow)"/>
+
+  <!-- Main Code Card -->
+  <rect x="76" y="48" width="488" height="264" rx="14" fill="url(#dbg-card)" stroke="#262A30" stroke-width="1.2"/>
+  <rect x="76" y="48" width="488" height="36" rx="14" fill="#0F1115"/>
+  <rect x="76" y="72" width="488" height="12" fill="#0F1115"/>
+  <line x1="76" y1="84" x2="564" y2="84" stroke="#1E2228" stroke-width="1"/>
+  <circle cx="98" cy="66" r="4.5" fill="#2A2E35"/>
+  <circle cx="114" cy="66" r="4.5" fill="#2A2E35"/>
+  <circle cx="130" cy="66" r="4.5" fill="#2A2E35"/>
+  <rect x="442" y="59" width="102" height="14" rx="7" fill="#0099FF" fill-opacity="0.16" stroke="#0099FF" stroke-opacity="0.45"/>
+
+  <!-- Gutter lines -->
+  <line x1="120" y1="84" x2="120" y2="312" stroke="#1B1E24" stroke-width="1"/>
+  <rect x="92" y="106" width="14" height="6" rx="3" fill="#333942"/>
+  <rect x="92" y="130" width="14" height="6" rx="3" fill="#333942"/>
+  <rect x="92" y="154" width="14" height="6" rx="3" fill="#FF6B6B" fill-opacity="0.7"/>
+  <rect x="92" y="178" width="14" height="6" rx="3" fill="#333942"/>
+  <rect x="92" y="202" width="14" height="6" rx="3" fill="#0099FF"/>
+  <rect x="92" y="226" width="14" height="6" rx="3" fill="#333942"/>
+  <rect x="92" y="250" width="14" height="6" rx="3" fill="#333942"/>
+  <rect x="92" y="274" width="14" height="6" rx="3" fill="#333942"/>
+
+  <!-- Code bars -->
+  <rect x="138" y="105" width="136" height="8" rx="4" fill="#3A404B"/>
+  <rect x="284" y="105" width="76" height="8" rx="4" fill="#0099FF" fill-opacity="0.55"/>
+  <rect x="154" y="129" width="192" height="8" rx="4" fill="#2E333C"/>
+
+  <!-- Fault highlight row -->
+  <rect x="128" y="147" width="416" height="22" rx="6" fill="#FF6B6B" fill-opacity="0.1" stroke="#FF6B6B" stroke-opacity="0.45"/>
+  <rect x="154" y="154" width="110" height="8" rx="4" fill="#FF8A8A" fill-opacity="0.85"/>
+  <rect x="274" y="154" width="96" height="8" rx="4" fill="#FF6B6B" fill-opacity="0.45"/>
+
+  <rect x="154" y="177" width="148" height="8" rx="4" fill="#2E333C"/>
+
+  <!-- Diagnostic fix row -->
+  <rect x="128" y="195" width="416" height="22" rx="6" fill="#0099FF" fill-opacity="0.14" stroke="#0099FF" stroke-opacity="0.55"/>
+  <rect x="154" y="202" width="166" height="8" rx="4" fill="#66C2FF"/>
+  <rect x="330" y="202" width="88" height="8" rx="4" fill="#00BB88" fill-opacity="0.85"/>
+
+  <rect x="154" y="225" width="210" height="8" rx="4" fill="#2E333C"/>
+  <rect x="138" y="249" width="124" height="8" rx="4" fill="#3A404B"/>
+  <rect x="138" y="273" width="68" height="8" rx="4" fill="#2E333C"/>
+
+  <!-- Diagnostic Beam & Resolved Badge -->
+  <path d="M398 158 C448 158, 452 206, 488 206" stroke="#0099FF" stroke-width="2" stroke-dasharray="4 4"/>
+  <circle cx="498" cy="206" r="32" fill="url(#dbg-ok)"/>
+  <circle cx="498" cy="206" r="16" fill="#0A1714" stroke="#00BB88" stroke-width="1.8"/>
+  <path d="M491 206 L496 211 L506 200" stroke="#00BB88" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="ml-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0099FF" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="ml-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" stroke="#181A1F" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#050608"/>
+  <rect width="640" height="360" fill="url(#ml-grid)" opacity="0.55"/>
+  <rect width="640" height="360" fill="url(#ml-glow)"/>
+
+  <!-- 4 Corner Language Modules -->
+  <rect x="76" y="54" width="184" height="108" rx="12" fill="#0C0F14" stroke="#252A33" stroke-width="1.2"/>
+  <text x="100" y="92" fill="#0099FF" font-family="monospace" font-size="22" font-weight="700">{ }</text>
+  <rect x="100" y="114" width="116" height="7" rx="3.5" fill="#3A414C"/>
+  <rect x="100" y="130" width="84" height="7" rx="3.5" fill="#262B33"/>
+
+  <rect x="380" y="54" width="184" height="108" rx="12" fill="#0C0F14" stroke="#252A33" stroke-width="1.2"/>
+  <text x="404" y="92" fill="#00BB88" font-family="monospace" font-size="22" font-weight="700">=&gt;</text>
+  <rect x="404" y="114" width="126" height="7" rx="3.5" fill="#3A414C"/>
+  <rect x="404" y="130" width="94" height="7" rx="3.5" fill="#262B33"/>
+
+  <rect x="76" y="198" width="184" height="108" rx="12" fill="#0C0F14" stroke="#252A33" stroke-width="1.2"/>
+  <text x="100" y="236" fill="#FFFFFF" font-family="monospace" font-size="20" font-weight="700">def()</text>
+  <rect x="100" y="258" width="110" height="7" rx="3.5" fill="#3A414C"/>
+  <rect x="100" y="274" width="132" height="7" rx="3.5" fill="#262B33"/>
+
+  <rect x="380" y="198" width="184" height="108" rx="12" fill="#0C0F14" stroke="#252A33" stroke-width="1.2"/>
+  <text x="404" y="236" fill="#0099FF" font-family="monospace" font-size="20" font-weight="700">SQL</text>
+  <rect x="404" y="258" width="120" height="7" rx="3.5" fill="#3A414C"/>
+  <rect x="404" y="274" width="76" height="7" rx="3.5" fill="#262B33"/>
+
+  <!-- Connectors to Central Core -->
+  <line x1="260" y1="128" x2="292" y2="156" stroke="#0099FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <line x1="380" y1="128" x2="348" y2="156" stroke="#00BB88" stroke-opacity="0.6" stroke-width="1.5"/>
+  <line x1="260" y1="232" x2="292" y2="204" stroke="#0099FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <line x1="380" y1="232" x2="348" y2="204" stroke="#0099FF" stroke-opacity="0.6" stroke-width="1.5"/>
+
+  <!-- Central Neural Ring -->
+  <circle cx="320" cy="180" r="46" fill="#070B12" stroke="#0099FF" stroke-width="1.8"/>
+  <circle cx="320" cy="180" r="32" stroke="#00BB88" stroke-opacity="0.55" stroke-dasharray="4 4" stroke-width="1.3"/>
+  <circle cx="320" cy="180" r="10" fill="#0099FF"/>
+</svg>

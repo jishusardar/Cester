@@ -7,6 +7,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TransactionRepository extends JpaRepository<Transactions,Long> {
-    List<Transactions> findAllByUserid(Long userid);
+    List<Transactions> findAllByUserid(String userid);
     Optional<Transactions> findByIdAndIsDeletedIsFalse(Long id);
 }

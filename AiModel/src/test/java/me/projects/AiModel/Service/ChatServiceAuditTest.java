@@ -81,6 +81,7 @@ class ChatServiceAuditTest {
         when(codingChatClient.prompt()).thenReturn(requestSpec);
         when(requestSpec.advisors(any(org.springframework.ai.chat.client.advisor.api.Advisor[].class)))
                 .thenReturn(requestSpec);
+        when(requestSpec.advisors(any(java.util.function.Consumer.class))).thenReturn(requestSpec);
         when(requestSpec.system(any(java.util.function.Consumer.class))).thenReturn(requestSpec);
         when(requestSpec.user(any(java.util.function.Consumer.class))).thenReturn(requestSpec);
         when(requestSpec.stream()).thenReturn(streamResponseSpec);
@@ -103,5 +104,47 @@ class ChatServiceAuditTest {
         assertThat(completedEvent.getUserPrompt()).isEqualTo("help");
         assertThat(completedEvent.getAiResponse()).isEqualTo("Use try-with-resources.");
         assertThat(completedEvent.getUserChatHistory()).contains("ASSISTANT_CODE_MENTOR", "Use try-with-resources.");
+    }
+
+    @Test
+    void doesNotBillCreditsWhenStreamErrors() {
+        ChatService chatService = spy(new ChatService(
+                promptChatClient,
+                codingChatClient,
+                llmBlockedWords,
+                chatMemory,
+                craftingUserContext,
+                vectorStore,
+                tokenEventPublisher,
+                tokenLogsPublisher,
+                auditEventPublisher,
+                new ObjectMapper()
+        ));
+
+        doReturn("compressed prompt").when(chatService).Chat_with_Prompt_Model("help", "user-77");
+        when(llmBlockedWords.FetchListWords()).thenReturn(List.of());
+
+        ChatClient.Builder clonedBuilder = mock(ChatClient.Builder.class);
+        ChatClient clonedClient = mock(ChatClient.class);
+        when(codingChatClient.mutate()).thenReturn(clonedBuilder);
+        when(clonedBuilder.clone()).thenReturn(clonedBuilder);
+        when(clonedBuilder.build()).thenReturn(clonedClient);
+
+        ChatClient.ChatClientRequestSpec requestSpec = mock(ChatClient.ChatClientRequestSpec.class);
+        ChatClient.StreamResponseSpec streamResponseSpec = mock(ChatClient.StreamResponseSpec.class);
+        when(codingChatClient.prompt()).thenReturn(requestSpec);
+        when(requestSpec.advisors(any(org.springframework.ai.chat.client.advisor.api.Advisor[].class)))
+                .thenReturn(requestSpec);
+        when(requestSpec.advisors(any(java.util.function.Consumer.class))).thenReturn(requestSpec);
+        when(requestSpec.system(any(java.util.function.Consumer.class))).thenReturn(requestSpec);
+        when(requestSpec.user(any(java.util.function.Consumer.class))).thenReturn(requestSpec);
+        when(requestSpec.stream()).thenReturn(streamResponseSpec);
+        when(streamResponseSpec.content()).thenReturn(Flux.error(new RuntimeException("Upstream LLM failure")));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                chatService.Chat_With_Model_Code("help", "user-77").collectList().block())
+                .isInstanceOf(RuntimeException.class);
+
+        verifyNoInteractions(tokenEventPublisher, tokenLogsPublisher);
     }
 }

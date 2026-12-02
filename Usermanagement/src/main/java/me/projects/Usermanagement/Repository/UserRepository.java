@@ -7,5 +7,6 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User,Long> {
     Optional<User> findByProviderSubjectAndIsDeletedIsFalse(String providerSubject);
+    Optional<User> findByProviderSubject(String providerSubject);
     Optional<User> findByIdAndIsDeletedIsFalse(Long id);
 }
