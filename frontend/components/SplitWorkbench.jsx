@@ -104,6 +104,8 @@ export default function SplitWorkbench({
   const [sampleIndex, setSampleIndex] = useState(0);
   const chatEndRef = useRef(null);
   const gutterRef = useRef(null);
+  const internalEditorRef = useRef(null);
+  const resolvedEditorRef = editorRef || internalEditorRef;
 
   const lineCount = useMemo(() => {
     if (!code) return 1;
@@ -113,6 +115,12 @@ export default function SplitWorkbench({
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, streaming]);
+
+  useEffect(() => {
+    if (gutterRef.current && resolvedEditorRef.current) {
+      gutterRef.current.scrollTop = resolvedEditorRef.current.scrollTop;
+    }
+  }, [code, resolvedEditorRef]);
 
   const handleLoadSample = () => {
     const sample = SAMPLE_SNIPPETS[sampleIndex % SAMPLE_SNIPPETS.length];
@@ -128,7 +136,7 @@ export default function SplitWorkbench({
         onCodeChange(text);
       }
     } catch {
-      editorRef?.current?.focus();
+      resolvedEditorRef.current?.focus();
     }
   };
 
@@ -156,10 +164,10 @@ export default function SplitWorkbench({
   };
 
   return (
-    <div className="mt-10 border border-[#0099FF] rounded-[15px] bg-[#111111] overflow-hidden grid grid-cols-1 lg:grid-cols-[1fr_430px] min-h-[540px] shadow-[0_0_0_1px_rgba(0,153,255,0.12)]">
+    <div className="mt-10 border border-[#0099FF] rounded-[15px] bg-[#111111] overflow-hidden grid grid-cols-1 lg:grid-cols-[1fr_430px] lg:h-[540px] shadow-[0_0_0_1px_rgba(0,153,255,0.12)]">
       {/* LEFT PANEL: Code Paste Viewport */}
-      <div className="hc-view-wash p-4 sm:p-5 flex flex-col min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+      <div className="hc-view-wash p-4 sm:p-5 flex flex-col min-w-0 min-h-0 lg:h-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5 shrink-0">
           <div className="flex items-center gap-2">
             <span className="w-[10px] h-[10px] rounded-full bg-[#1E1E1E] border border-[#767676]" />
             <span className="w-[10px] h-[10px] rounded-full bg-[#1E1E1E] border border-[#767676]" />
@@ -199,12 +207,17 @@ export default function SplitWorkbench({
         </div>
 
         {/* Inner Code Frame */}
-        <div className="flex-1 border border-[#767676] rounded-[8px] bg-[#0a0a0a] flex flex-col overflow-hidden min-h-[380px]">
-          <div className="flex-1 flex min-h-0 relative">
+        <div className="h-[380px] lg:h-auto lg:flex-1 lg:min-h-0 border border-[#767676] rounded-[8px] bg-[#0a0a0a] flex flex-col overflow-hidden">
+          <div className="flex-1 flex min-h-0 overflow-hidden relative">
             <div
               ref={gutterRef}
               aria-hidden="true"
-              className="w-11 py-4 pr-2.5 text-right select-none font-mono-code text-[12px] leading-[1.65] text-[#666666] bg-[#0a0a0a] border-r border-[#1E1E1E] overflow-hidden shrink-0"
+              onWheel={(e) => {
+                if (resolvedEditorRef.current) {
+                  resolvedEditorRef.current.scrollTop += e.deltaY;
+                }
+              }}
+              className="w-11 pt-4 pb-6 pr-2.5 text-right select-none font-mono-code text-[12px] leading-[21px] text-[#666666] bg-[#0a0a0a] border-r border-[#1E1E1E] overflow-hidden shrink-0"
             >
               {Array.from({ length: Math.max(lineCount, 18) }, (_, i) => (
                 <div key={i}>{i + 1}</div>
@@ -212,10 +225,11 @@ export default function SplitWorkbench({
             </div>
 
             <textarea
-              ref={editorRef}
+              ref={resolvedEditorRef}
               value={code}
               onChange={(e) => onCodeChange(e.target.value)}
               onScroll={handleEditorScroll}
+              wrap={code ? "off" : "soft"}
               spellCheck={false}
               aria-label="Paste your source code here"
               placeholder={
@@ -223,11 +237,11 @@ export default function SplitWorkbench({
                   ? "// Paste your code here (Ctrl+V) to analyze with Cester\n// Cester will inspect bugs, edge cases, complexity, and suggest unit tests."
                   : "// Paste your code here (Ctrl+V) to try Cester in guest preview\n// Ask for bug fixes, edge-case checks, or tests — sign in anytime to save sessions."
               }
-              className="flex-1 w-full h-full p-4 bg-transparent text-[#FFFFFF] placeholder:text-[#666666] font-mono-code text-[12.5px] leading-[1.65] resize-none focus:outline-none void-scrollbar"
+              className="flex-1 w-full h-full p-4 bg-transparent text-[#FFFFFF] placeholder:text-[#666666] font-mono-code text-[12.5px] leading-[21px] resize-none overflow-auto focus:outline-none void-scrollbar"
             />
           </div>
 
-          <div className="h-9 px-3.5 border-t border-[#1E1E1E] bg-[#0a0a0a] flex items-center justify-between gap-3 font-mono-code text-[11px] text-[#999999]">
+          <div className="h-9 shrink-0 px-3.5 border-t border-[#1E1E1E] bg-[#0a0a0a] flex items-center justify-between gap-3 font-mono-code text-[11px] text-[#999999]">
             <div className="flex items-center gap-3">
               <span>
                 {lineCount} {lineCount === 1 ? "line" : "lines"}
@@ -250,8 +264,8 @@ export default function SplitWorkbench({
       </div>
 
       {/* RIGHT PANEL: AI Response Terminal */}
-      <div className="border-t lg:border-t-0 lg:border-l border-[#767676] bg-[#0a0a0a] crt-scanlines flex flex-col min-w-0 h-[540px] lg:h-auto lg:max-h-[600px]">
-        <div className="px-4 py-2.5 border-b border-[#1E1E1E] flex items-center justify-between gap-2 font-mono-code text-[11px]">
+      <div className="border-t lg:border-t-0 lg:border-l border-[#767676] bg-[#0a0a0a] crt-scanlines flex flex-col min-w-0 min-h-0 h-[540px] lg:h-full">
+        <div className="px-4 py-2.5 border-b border-[#1E1E1E] flex items-center justify-between gap-2 font-mono-code text-[11px] shrink-0">
           <div className="flex items-center gap-2 text-[#999999]">
             <Terminal className="w-3.5 h-3.5 text-[#0099FF]" />
             <span className="text-white">cester › dialogue</span>
@@ -376,7 +390,7 @@ export default function SplitWorkbench({
         </div>
 
         {/* Prompt Input Dock */}
-        <div className="p-3 border-t border-[#1E1E1E] bg-[#0a0a0a]">
+        <div className="p-3 border-t border-[#1E1E1E] bg-[#0a0a0a] shrink-0">
           <div className="flex items-start gap-2 rounded-[8px] border border-[#767676]/70 focus-within:border-[#0099FF] bg-[#111111] px-3 py-2 void-transition">
             <span className="font-mono-code text-[12px] text-[#0099FF] pt-0.5 shrink-0">
               you ›

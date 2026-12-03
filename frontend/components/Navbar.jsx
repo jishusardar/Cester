@@ -18,12 +18,6 @@ export default function Navbar({
           href="#hero"
           className="flex items-center gap-2 font-display font-medium text-[18px] tracking-[-1px] text-white shrink-0"
         >
-          <span
-            aria-hidden="true"
-            className="w-[22px] h-[22px] bg-[#0099FF] rounded-[6px] grid place-items-center text-black"
-          >
-            <Box className="w-3.5 h-3.5 stroke-[2.2]" />
-          </span>
           <span>Cester</span>
         </a>
 

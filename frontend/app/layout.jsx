@@ -4,11 +4,14 @@ export const metadata = {
   title: "Cester · Conversational AI Code Testing",
   description:
     "Introducing Cester: an AI coding assistant that analyzes code, debugs edge cases, and generates unit tests in dialogue.",
+    icons: {
+        icon: "/favicon.ico", // or "/images/icon.svg"
+    },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning={true}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

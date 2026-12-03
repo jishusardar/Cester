@@ -452,7 +452,7 @@ export default function HomePage() {
                   Guest preview · ACTIVE
                   <br />
                   <b className="text-white text-[14px]">
-                    {guestLimitExceeded ? "Limit reached" : "Free preview"}
+                    {guestLimitExceeded ? "Limit reached" : "3 Free preview"}
                   </b>{" "}
                   · Sign in for saved sessions
                 </>
@@ -480,17 +480,17 @@ export default function HomePage() {
         </div>
       </header>
 
+      <TelemetryBento
+          summary={summary}
+          session={session}
+          lastLatencyMs={lastLatencyMs}
+          onRefreshSummary={loadSummary}
+          loadingSummary={loadingSummary}
+      />
+
       <FeatureCards onTryFeature={handleTryFeature} />
 
       <ChatGptEditorialSections onLoadSample={handleLoadSample} />
-
-      <TelemetryBento
-        summary={summary}
-        session={session}
-        lastLatencyMs={lastLatencyMs}
-        onRefreshSummary={loadSummary}
-        loadingSummary={loadingSummary}
-      />
 
       <HistoryInspector
         chatHistory={chatHistory}
