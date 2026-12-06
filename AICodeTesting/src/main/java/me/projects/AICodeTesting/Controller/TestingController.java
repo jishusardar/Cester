@@ -4,6 +4,8 @@ import me.projects.AICodeTesting.Dto.RequestDTO.UserChatRequest;
 import me.projects.AICodeTesting.Dto.ResponseDTO.UserActivityDTO;
 import me.projects.AICodeTesting.Dto.ResponseDTO.UserAuditSummaryDTO;
 import me.projects.AICodeTesting.Dto.ResponseDTO.UserChatHistoryDTO;
+import me.projects.AICodeTesting.Exception.UnauthorizedException;
+import me.projects.AICodeTesting.Exception.ValidationSupport;
 import me.projects.AICodeTesting.Service.Testing.TestingService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -30,12 +32,15 @@ public class TestingController {
     }
     @PostMapping(value="/public/codetalk",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public ResponseEntity<StreamingResponseBody> guestCodeTalk(@RequestBody UserChatRequest userChatRequest){
+        ValidationSupport.requireValidChatRequest(userChatRequest);
         return ResponseEntity.ok(testingService.guestUserResponseFromCode(userChatRequest));
     }
 
     @GetMapping("/home")
     public String Home(@AuthenticationPrincipal OidcUser oidcUser){
-        return "Welcome Home "+oidcUser.getFullName();
+        String subject = requireSubject(oidcUser);
+        String name = oidcUser.getFullName() != null ? oidcUser.getFullName() : subject;
+        return "Welcome Home " + name;
     }
 
     @GetMapping(value = "/auth/callback", produces = MediaType.TEXT_HTML_VALUE)
@@ -80,31 +85,41 @@ public class TestingController {
     @PostMapping(value = "/code/Codetalk", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public ResponseEntity<StreamingResponseBody> CodeTalkingModel(
             @RequestBody UserChatRequest userChatRequest, @AuthenticationPrincipal OidcUser oidcUser) {
-        StreamingResponseBody res = testingService.getUserResponseFromCode
-                (userChatRequest, oidcUser.getSubject());
-        return ResponseEntity.ok(res);
+        String subject = requireSubject(oidcUser);
+        ValidationSupport.requireValidChatRequest(userChatRequest);
+        StreamingResponseBody res = testingService.getUserResponseFromCode(userChatRequest, subject);
+        return ResponseEntity.ok().contentType(MediaType.TEXT_EVENT_STREAM).body(res);
     }
 
     @GetMapping(value = "/code/talk", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public ResponseEntity<StreamingResponseBody> TalkingModel(
             @RequestParam("input") String codes,
             @AuthenticationPrincipal OidcUser oidcUser) {
-        StreamingResponseBody res = testingService.getUserResponse(codes, oidcUser.getSubject());
-        return ResponseEntity.ok(res);
+        String subject = requireSubject(oidcUser);
+        ValidationSupport.requireNonBlank(codes, "input");
+        StreamingResponseBody res = testingService.getUserResponse(codes, subject);
+        return ResponseEntity.ok().contentType(MediaType.TEXT_EVENT_STREAM).body(res);
     }
 
     @GetMapping("/audit/activities")
     public ResponseEntity<List<UserActivityDTO>> getUserActivities(@AuthenticationPrincipal OidcUser oidcUser) {
-        return ResponseEntity.ok(testingService.getUserActivities(oidcUser.getSubject()));
+        return ResponseEntity.ok(testingService.getUserActivities(requireSubject(oidcUser)));
     }
 
     @GetMapping("/audit/chat-history")
     public ResponseEntity<List<UserChatHistoryDTO>> getUserChatHistory(@AuthenticationPrincipal OidcUser oidcUser) {
-        return ResponseEntity.ok(testingService.getUserChatHistory(oidcUser.getSubject()));
+        return ResponseEntity.ok(testingService.getUserChatHistory(requireSubject(oidcUser)));
     }
 
     @GetMapping("/audit/summary")
     public ResponseEntity<UserAuditSummaryDTO> getUserAuditSummary(@AuthenticationPrincipal OidcUser oidcUser) {
-        return ResponseEntity.ok(testingService.getUserAuditSummary(oidcUser.getSubject()));
+        return ResponseEntity.ok(testingService.getUserAuditSummary(requireSubject(oidcUser)));
+    }
+
+    private static String requireSubject(OidcUser oidcUser) {
+        if (oidcUser == null || oidcUser.getSubject() == null || oidcUser.getSubject().isBlank()) {
+            throw new UnauthorizedException("Authentication required");
+        }
+        return oidcUser.getSubject();
     }
 }

@@ -2,6 +2,8 @@ package me.projects.AICodeTesting.Intercepter;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import me.projects.AICodeTesting.Exception.InsufficientCreditsException;
+import me.projects.AICodeTesting.Exception.UnauthorizedException;
 import me.projects.AICodeTesting.Service.Testing.TestingService;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.Authentication;
@@ -23,21 +25,17 @@ public class TokenIntercepter implements HandlerInterceptor {
     }
 
     @Override
-    public boolean preHandle(HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler)
-            throws Exception {
+    public boolean preHandle(HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof OidcUser oidcUser)) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"error\":\"AUTH_REQUIRED\",\"message\":\"Authentication required\"}");
-            return false;
+        if (authentication == null
+                || !(authentication.getPrincipal() instanceof OidcUser oidcUser)
+                || oidcUser.getSubject() == null
+                || oidcUser.getSubject().isBlank()) {
+            throw new UnauthorizedException("Authentication required");
         }
         BigDecimal requiredCredits = resolveRequiredCredits(request.getRequestURI());
         if (!testingService.hasEnoughCredits(oidcUser.getSubject(), requiredCredits)) {
-            response.setStatus(402);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"error\":\"INSUFFICIENT_CREDITS\",\"message\":\"Insufficient Credits\"}");
-            return false;
+            throw new InsufficientCreditsException("Insufficient Credits");
         }
         return true;
     }

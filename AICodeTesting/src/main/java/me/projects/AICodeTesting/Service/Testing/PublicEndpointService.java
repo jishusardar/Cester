@@ -1,7 +1,7 @@
 package me.projects.AICodeTesting.Service.Testing;
 
-import lombok.RequiredArgsConstructor;
 import me.projects.AICodeTesting.Entity.PublicEndpointLimit;
+import me.projects.AICodeTesting.Exception.ValidationSupport;
 import me.projects.AICodeTesting.Models.Status;
 import me.projects.AICodeTesting.Repository.PublicEndpointLimitRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,18 +11,25 @@ import java.util.Optional;
 
 @Service
 public class PublicEndpointService {
-    private PublicEndpointLimitRepository publicEndpointLimitRepository;
-    private int limit;
+    private final PublicEndpointLimitRepository publicEndpointLimitRepository;
+    private final int limit;
 
-    public PublicEndpointService(PublicEndpointLimitRepository publicEndpointLimitRepository,@Value("${spring.public.endpoint.limit}") int limit) {
+    public PublicEndpointService(
+            PublicEndpointLimitRepository publicEndpointLimitRepository,
+            @Value("${spring.public.endpoint.limit}") int limit) {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("spring.public.endpoint.limit must be positive");
+        }
         this.publicEndpointLimitRepository = publicEndpointLimitRepository;
         this.limit = limit;
     }
 
-    public boolean check(String ip_Address, String endpoint){
-        Optional<PublicEndpointLimit> endpointLimit=publicEndpointLimitRepository.findByIpAddressAndEndpoint(ip_Address, endpoint);
-        if(endpointLimit.isEmpty()){
-            PublicEndpointLimit publicEndpointLimit=new PublicEndpointLimit();
+    public boolean check(String ip_Address, String endpoint) {
+        ValidationSupport.requireNonBlank(ip_Address, "ipAddress");
+        ValidationSupport.requireNonBlank(endpoint, "endpoint");
+        Optional<PublicEndpointLimit> endpointLimit = publicEndpointLimitRepository.findByIpAddressAndEndpoint(ip_Address, endpoint);
+        if (endpointLimit.isEmpty()) {
+            PublicEndpointLimit publicEndpointLimit = new PublicEndpointLimit();
             publicEndpointLimit.setEndpoint(endpoint);
             publicEndpointLimit.setIpAddress(ip_Address);
             publicEndpointLimit.setHeadcount(1);
@@ -30,15 +37,15 @@ public class PublicEndpointService {
             publicEndpointLimitRepository.save(publicEndpointLimit);
             return true;
         }
-        PublicEndpointLimit EndpointLimit=endpointLimit.get();
-        int headcount=EndpointLimit.getHeadcount();
-        EndpointLimit.setHeadcount(headcount+1);
-        if(EndpointLimit.getHeadcount()>limit){
-            EndpointLimit.setStatus(Status.RESTRICTED);
-            publicEndpointLimitRepository.save(EndpointLimit);
+        PublicEndpointLimit existingLimit = endpointLimit.get();
+        int headcount = existingLimit.getHeadcount();
+        existingLimit.setHeadcount(headcount + 1);
+        if (existingLimit.getHeadcount() > limit) {
+            existingLimit.setStatus(Status.RESTRICTED);
+            publicEndpointLimitRepository.save(existingLimit);
             return false;
         }
-        publicEndpointLimitRepository.save(EndpointLimit);
+        publicEndpointLimitRepository.save(existingLimit);
         return true;
     }
 }
