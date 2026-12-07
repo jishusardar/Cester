@@ -6,6 +6,7 @@ import SplitWorkbench from "@/components/SplitWorkbench";
 import FeatureCards from "@/components/FeatureCards";
 import ChatGptEditorialSections from "@/components/ChatGptEditorialSections";
 import TelemetryBento from "@/components/TelemetryBento";
+import HistoryInspector from "@/components/HistoryInspector";
 import Footer from "@/components/Footer";
 import ForceLoginModal from "@/components/ForceLoginModal";
 import {
@@ -490,6 +491,14 @@ export default function HomePage() {
       <FeatureCards onTryFeature={handleTryFeature} />
 
       <ChatGptEditorialSections onLoadSample={handleLoadSample} />
+
+      <HistoryInspector
+        chatHistory={chatHistory}
+        activities={activities}
+        loading={loadingHistory}
+        onRefresh={loadHistory}
+        onLoadIntoCanvas={handleLoadIntoCanvas}
+      />
 
       <Footer authenticated={session.authenticated} />
 

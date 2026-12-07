@@ -19,7 +19,7 @@ export default function Footer({ authenticated }) {
               href="#features"
               className="block text-[13px] text-[#999999] hover:text-white py-0.5"
             >
-              Feature
+              Feature Cards
             </a>
           </div>
           <div>
