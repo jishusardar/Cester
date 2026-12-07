@@ -1,0 +1,59 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "frontend/",
+      "framework": "nextjs",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "aicodetesting",
+          "format": "url",
+          "env": "BACKEND_URL"
+        }
+      ]
+    },
+    "aicodetesting": {
+      "root": "AICodeTesting/",
+      "entrypoint": "Dockerfile.vercel",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "aimodel",
+          "format": "url",
+          "env": "SERVICES_AIMODEL_URL"
+        }
+      ]
+    },
+    "aimodel": {
+      "root": "AiModel/",
+      "entrypoint": "Dockerfile.vercel"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/oauth2/(.*)",
+      "destination": {
+        "service": "aicodetesting"
+      }
+    },
+    {
+      "source": "/login/(.*)",
+      "destination": {
+        "service": "aicodetesting"
+      }
+    },
+    {
+      "source": "/api/testing/(.*)",
+      "destination": {
+        "service": "aicodetesting"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "frontend"
+      }
+    }
+  ]
+}
