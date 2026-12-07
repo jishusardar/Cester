@@ -7,7 +7,7 @@ import lombok.Setter;
 import me.projects.AICodeTesting.Models.Status;
 
 @Entity
-@Table(name = "PUBLIC_ENDPOINT_LIMIT")
+@Table(name = "public_endpoint_limit")
 @Getter
 @Setter
 @NoArgsConstructor
