@@ -4,3 +4,4 @@
 *.ipr
 .env
 .vercel
+.env.vercel.example
