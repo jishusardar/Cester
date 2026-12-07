@@ -1,0 +1,10 @@
+.git
+.idea
+*.iml
+**/target
+**/node_modules
+**/.next
+.env
+.env.local
+docker-compose.yml
+Dockerfile*

@@ -5,6 +5,14 @@ export function getBackendBase() {
   return base.replace(/\/+$/, "");
 }
 
+export function getPublicBackendBase() {
+  const base =
+    process.env.NEXT_PUBLIC_BACKEND_URL ||
+    process.env.BACKEND_URL ||
+    "http://localhost:8080";
+  return base.replace(/\/+$/, "");
+}
+
 function formatUpstreamError(err) {
   const parts = [];
   let current = err;

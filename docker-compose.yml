@@ -1,0 +1,284 @@
+name: aicodetesting
+
+services:
+  # ============================================================================
+  # Infrastructure & Persistent Data Stores
+  # ============================================================================
+  mysql:
+    image: mysql:8.4
+    container_name: aicodetesting-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      # Named volume persists MySQL data across container restarts and deployments
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u ${MYSQL_ROOT_USER} -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - app-network
+
+  mariadb:
+    image: mariadb:11.8
+    container_name: aicodetesting-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    ports:
+      - "3308:3306"
+    volumes:
+      # Named volume persists MariaDB chat memory and vector store data
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u ${MARIADB_ROOT_USER} -p$$MARIADB_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - app-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: aicodetesting-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      # Named volume persists Redis AOF data
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: aicodetesting-kafka
+    restart: unless-stopped
+    ports:
+      - "9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes:
+      # Named volume persists Kafka topics and event logs
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 25s
+    networks:
+      - app-network
+
+  # ============================================================================
+  # Backend Microservices (Spring Boot)
+  # ============================================================================
+  aimodel:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE_DIR: AiModel
+    container_name: aicodetesting-aimodel
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: ${AI_MODEL_PORT}
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/${MARIADB_DATABASE}?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: ${MARIADB_ROOT_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_AI_GOOGLE_GENAI_CHAT_MODEL: ${CHAT_MODEL}
+      SPRING_AI_OPENAI_EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GROQ_CLOUD_API: ${GROQ_CLOUD_API}
+      OPEN_ROUTER_API: ${OPEN_ROUTER_API}
+    ports:
+      - "${AI_MODEL_PORT}:${AI_MODEL_PORT}"
+    networks:
+      - app-network
+
+  audit:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE_DIR: audit
+    container_name: aicodetesting-audit
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: ${AUDIT_SERVICE_PORT}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_ROOT_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    ports:
+      - "${AUDIT_SERVICE_PORT}:${AUDIT_SERVICE_PORT}"
+    networks:
+      - app-network
+
+  transactions:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE_DIR: Transactions
+    container_name: aicodetesting-transactions
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: ${TRANSACTION_SERVICE_PORT}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_ROOT_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    ports:
+      - "${TRANSACTION_SERVICE_PORT}:${TRANSACTION_SERVICE_PORT}"
+    networks:
+      - app-network
+
+  usermanagement:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE_DIR: Usermanagement
+    container_name: aicodetesting-usermanagement
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: ${USER_MANAGEMENT_SERVICE}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_ROOT_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_CACHE_TYPE: ${SPRING_CACHE_TYPE}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    ports:
+      - "${USER_MANAGEMENT_SERVICE}:${USER_MANAGEMENT_SERVICE}"
+    networks:
+      - app-network
+
+  aicodetesting:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE_DIR: AICodeTesting
+    container_name: aicodetesting-gateway
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      aimodel:
+        condition: service_started
+      audit:
+        condition: service_started
+      usermanagement:
+        condition: service_started
+    environment:
+      SERVER_PORT: ${AICODETESTING_PORT}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_ROOT_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SERVICES_AIMODEL_URL: http://aimodel:${AI_MODEL_PORT}
+      SERVICES_AUDIT_URL: http://audit:${AUDIT_SERVICE_PORT}
+      SERVICES_USERMANAGEMENT_URL: http://usermanagement:${USER_MANAGEMENT_SERVICE}
+      APP_FRONTEND_URL: ${FRONTEND_URL}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      JWT_SHARED_SECRET: ${JWT_SHARED_SECRET}
+    ports:
+      - "${AICODETESTING_PORT}:${AICODETESTING_PORT}"
+    networks:
+      - app-network
+
+  # ============================================================================
+  # Frontend (Next.js)
+  # ============================================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL}
+    container_name: aicodetesting-frontend
+    restart: unless-stopped
+    depends_on:
+      aicodetesting:
+        condition: service_started
+    environment:
+      BACKEND_URL: http://aicodetesting:${AICODETESTING_PORT}
+      NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL}
+    ports:
+      - "3000:3000"
+    networks:
+      - app-network
+
+# ==============================================================================
+# Persistent Volumes & Internal Network
+# ==============================================================================
+volumes:
+  mysql_data:
+    driver: local
+  mariadb_data:
+    driver: local
+  redis_data:
+    driver: local
+  kafka_data:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge

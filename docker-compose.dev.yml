@@ -1,0 +1,95 @@
+# Development override with bind mounts for live code reload.
+# Usage:
+#   docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+
+x-java-dev: &java-dev
+  entrypoint: ["/bin/sh", "-c"]
+  command:
+    - |
+      set -e
+      touch /tmp/.last_build
+      mvn -B -DskipTests package
+      cp /app/target/*.jar /tmp/app.jar
+      java -jar /tmp/app.jar &
+      APP_PID=$$!
+      trap 'kill $$APP_PID 2>/dev/null || true; exit 0' TERM INT
+      while true; do
+        sleep 2
+        if [ -n "$$(find /app/src /app/pom.xml -type f -newer /tmp/.last_build 2>/dev/null | head -n 1)" ]; then
+          echo "[dev-watch] Change detected, rebuilding..."
+          touch /tmp/.last_build
+          if mvn -B -DskipTests package; then
+            kill $$APP_PID 2>/dev/null || true
+            wait $$APP_PID 2>/dev/null || true
+            cp /app/target/*.jar /tmp/app.jar
+            java -jar /tmp/app.jar &
+            APP_PID=$$!
+            echo "[dev-watch] Restarted successfully."
+          else
+            echo "[dev-watch] Build failed; waiting for next change..."
+          fi
+        fi
+      done
+
+services:
+  aimodel:
+    <<: *java-dev
+    build:
+      target: dev
+    volumes:
+      - ./AiModel/src:/app/src
+      - ./AiModel/pom.xml:/app/pom.xml
+      - maven_repo:/root/.m2
+
+  audit:
+    <<: *java-dev
+    build:
+      target: dev
+    volumes:
+      - ./audit/src:/app/src
+      - ./audit/pom.xml:/app/pom.xml
+      - maven_repo:/root/.m2
+
+  transactions:
+    <<: *java-dev
+    build:
+      target: dev
+    volumes:
+      - ./Transactions/src:/app/src
+      - ./Transactions/pom.xml:/app/pom.xml
+      - maven_repo:/root/.m2
+
+  usermanagement:
+    <<: *java-dev
+    build:
+      target: dev
+    volumes:
+      - ./Usermanagement/src:/app/src
+      - ./Usermanagement/pom.xml:/app/pom.xml
+      - maven_repo:/root/.m2
+
+  aicodetesting:
+    <<: *java-dev
+    build:
+      target: dev
+    volumes:
+      - ./AICodeTesting/src:/app/src
+      - ./AICodeTesting/pom.xml:/app/pom.xml
+      - maven_repo:/root/.m2
+
+  frontend:
+    build:
+      target: dev
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    command: ["npm", "run", "dev"]
+
+volumes:
+  maven_repo:
+    driver: local
